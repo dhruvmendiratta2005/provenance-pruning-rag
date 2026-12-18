@@ -1,0 +1,49 @@
+[project]
+name = "provenance-pruning-rag"
+version = "0.1.0"
+description = "Provenance-Preserving Context Pruning for Multi-Server MCP-Based Agentic RAG"
+requires-python = ">=3.11,<3.12"
+dependencies = [
+    # MCP servers and client (E1)
+    "mcp[cli]>=1.2",
+    # LLM access: one OpenAI-compatible client works for Ollama, Groq, Gemini, OpenAI
+    "openai>=1.40",
+    "python-dotenv>=1.0",
+    "tiktoken>=0.7",
+    # Datasets (HotpotQA, MuSiQue)
+    "datasets>=2.20",
+    # Pruner scorer (E2) and NLI verifier (E3)
+    "torch>=2.4,<2.7",
+    "transformers>=4.44",
+    "sentence-transformers>=3.0",
+    # Retrieval index for the document server
+    "faiss-cpu>=1.8",
+    # Experiments, logging, sustainability (E5)
+    "pyyaml>=6.0",
+    "pandas>=2.2",
+    "tqdm>=4.66",
+    "rich>=13.7",
+    "codecarbon>=2.5",
+]
+
+[dependency-groups]
+dev = [
+    "pytest>=8.0",
+    "ipykernel>=6.29",
+]
+
+[tool.uv]
+package = false
+
+# Install the CUDA build of PyTorch on Windows/Linux so the RTX GPU is used.
+[tool.uv.sources]
+torch = [{ index = "pytorch-cu124", marker = "sys_platform == 'win32' or sys_platform == 'linux'" }]
+
+[[tool.uv.index]]
+name = "pytorch-cu124"
+url = "https://download.pytorch.org/whl/cu124"
+explicit = true
+
+[tool.pytest.ini_options]
+pythonpath = ["."]
+testpaths = ["tests"]

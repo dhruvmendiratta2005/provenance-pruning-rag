@@ -1,0 +1,11 @@
+# Example experiment config (US5.1). One YAML file = one reproducible run.
+name: sprint1_full_context
+dataset: hotpotqa
+split: validation
+num_questions: 100
+seed: 42
+method: full_context        # full_context | top_k | provenance_pruner
+token_budget: null          # e.g. 256 / 512 / 1024 for pruning methods
+top_k: null
+llm: from_env               # uses LLM_MODEL / LLM_BASE_URL from .env
+track_emissions: true       # CodeCarbon
