@@ -1,0 +1,42 @@
+{
+  "name": "sprint1_pruner_b384",
+  "method": "provenance_pruner",
+  "llm": "qwen2.5:3b",
+  "questions": 100,
+  "errors": 0,
+  "config": {
+    "k_per_server": 4,
+    "hops": 2,
+    "top_k": null,
+    "token_budget": 384,
+    "anchor_first_sentence": true,
+    "seed": 42
+  },
+  "em": 0.29,
+  "f1": 0.4059,
+  "evidence_recall_retrieved": 0.9333,
+  "evidence_recall_context": 0.83,
+  "citation_precision": 0.4918,
+  "citation_recall": 0.4275,
+  "citation_f1": 0.4463,
+  "avg_context_tokens": 378.57,
+  "avg_llm_input_tokens": 2482.42,
+  "avg_llm_output_tokens": 31.79,
+  "avg_n_passages_retrieved": 17.08,
+  "avg_n_passages_in_context": 4.74,
+  "avg_sentences_retrieved": 71.33,
+  "avg_sentences_in_context": 9.84,
+  "avg_anchors_added": 2.27,
+  "avg_llm_calls": 2.0,
+  "avg_retrieval_s": 0.0492,
+  "avg_selection_s": 0.1123,
+  "avg_llm_s": 1.5305,
+  "avg_total_s": 1.6925,
+  "provenance_verified_rate": 1.0,
+  "wall_clock_s": 188.6,
+  "emissions": {
+    "co2_kg": 0.003969250687561642,
+    "energy_kwh": 0.005923105498278904,
+    "note": "local machine only (LLM API calls not included)"
+  }
+}

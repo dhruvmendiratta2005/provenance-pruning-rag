@@ -58,14 +58,17 @@ def summarise(rows: list[dict], cfg: dict, wall_s: float, emissions: dict | None
         "llm": cfg.get("llm_model_used"),
         "questions": len(rows),
         "errors": len(rows) - len(ok),
-        "config": {k: cfg.get(k) for k in ("k_per_server", "hops", "top_k", "token_budget", "seed")},
+        "config": {k: cfg.get(k) for k in ("k_per_server", "hops", "top_k", "token_budget",
+                                           "anchor_first_sentence", "seed")},
     }
     for key in ("em", "f1", "evidence_recall_retrieved", "evidence_recall_context",
                 "citation_precision", "citation_recall", "citation_f1"):
         summary[key] = mean(key, scores)
     for key in ("context_tokens", "llm_input_tokens", "llm_output_tokens", "n_passages_retrieved",
-                "n_passages_in_context", "llm_calls", "retrieval_s", "selection_s", "llm_s", "total_s"):
+                "n_passages_in_context", "sentences_retrieved", "sentences_in_context", "anchors_added",
+                "llm_calls", "retrieval_s", "selection_s", "llm_s", "total_s"):
         summary["avg_" + key] = mean(key)
+    summary["provenance_verified_rate"] = mean("provenance_verified") if ok else None
     summary["wall_clock_s"] = round(wall_s, 1)
     summary["emissions"] = emissions
     return summary
@@ -80,7 +83,7 @@ async def run(cfg: dict) -> dict:
     llm = LLMClient()
     cfg["llm_model_used"] = llm.model
     scorer = None
-    if cfg["method"] == "top_k":
+    if cfg["method"] in ("top_k", "provenance_pruner"):
         from pruning.scorer import CrossEncoderScorer
         scorer = CrossEncoderScorer()
 
@@ -101,7 +104,9 @@ async def run(cfg: dict) -> dict:
             for g in tqdm(gold, desc=cfg["name"]):
                 r = await answer_question(client, llm, g, method=cfg["method"],
                                           k_per_server=cfg.get("k_per_server", 4), hops=cfg.get("hops", 2),
-                                          top_k=cfg.get("top_k") or 3, scorer=scorer)
+                                          top_k=cfg.get("top_k") or 3, scorer=scorer,
+                                          token_budget=cfg.get("token_budget") or 384,
+                                          anchor=cfg.get("anchor_first_sentence", True))
                 row = r.to_dict()
                 if not row["error"]:
                     row["scores"] = score_row(row)

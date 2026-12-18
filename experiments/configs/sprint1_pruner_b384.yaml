@@ -1,0 +1,10 @@
+# Our method: provenance-preserving pruner (US2.2-2.3) with a 384-token context budget.
+name: sprint1_pruner_b384
+num_questions: 100
+seed: 42
+method: provenance_pruner
+token_budget: 384
+anchor_first_sentence: true   # keep each passage's first sentence when a later one is kept
+k_per_server: 4
+hops: 2
+track_emissions: true
