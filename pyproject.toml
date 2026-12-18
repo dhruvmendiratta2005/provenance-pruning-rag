@@ -24,6 +24,7 @@ dependencies = [
     "tqdm>=4.66",
     "rich>=13.7",
     "codecarbon>=2.5",
+    "matplotlib>=3.11.2",
 ]
 
 [dependency-groups]
