@@ -31,9 +31,10 @@ class ToolError(RuntimeError):
 
 
 class MultiServerClient:
-    def __init__(self, servers=SERVERS, env: dict | None = None):
+    def __init__(self, servers=SERVERS, env: dict | None = None, log_dir: str | Path | None = "logs"):
         self.servers = list(servers)
         self.env = {**os.environ, **(env or {})}
+        self.log_dir = Path(log_dir) if log_dir else None
         self.sessions: dict[str, ClientSession] = {}
 
     async def __aenter__(self) -> "MultiServerClient":
@@ -42,7 +43,12 @@ class MultiServerClient:
             for name in self.servers:
                 params = StdioServerParameters(command=sys.executable, args=["-m", SERVER_MODULES[name]],
                                                cwd=str(PROJECT_ROOT), env=self.env)
-                read, write = await self._stack.enter_async_context(stdio_client(params))
+                errlog = sys.stderr
+                if self.log_dir:   # each server's warnings and crash tracebacks go to logs/<server>_server.log
+                    self.log_dir.mkdir(parents=True, exist_ok=True)
+                    errlog = self._stack.enter_context(
+                        open(self.log_dir / f"{name}_server.log", "w", encoding="utf-8", errors="replace"))
+                read, write = await self._stack.enter_async_context(stdio_client(params, errlog=errlog))
                 session = await self._stack.enter_async_context(ClientSession(read, write))
                 await session.initialize()
                 self.sessions[name] = session

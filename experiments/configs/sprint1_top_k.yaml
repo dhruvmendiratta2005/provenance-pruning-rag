@@ -1,0 +1,9 @@
+# Baseline 2: top-k reranking with a cross-encoder (keeps the 3 highest-scoring passages).
+name: sprint1_top_k
+num_questions: 100
+seed: 42
+method: top_k
+top_k: 3
+k_per_server: 4
+hops: 2
+track_emissions: true
